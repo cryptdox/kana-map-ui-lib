@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tgz
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+coverage/
+docs/api/
+example/dist
+example/node_modules

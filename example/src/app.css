@@ -1,0 +1,10 @@
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+body { margin: 0; font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif; }
+.page { min-height: 100vh; padding: 16px; background: var(--kana-bg); color: var(--kana-ink); }
+header { display: flex; gap: 8px; align-items: center; }
+header h1 { margin: 0 auto 0 0; font-size: 20px; color: var(--kana-heading); }
+header button { height: 32px; border-radius: 8px; border: 1px solid var(--kana-line); background: var(--kana-surface); color: var(--kana-ink); }
+section { display: grid; gap: 12px; }
+.map { height: 420px; border-radius: 16px; }
+@media (min-width: 1024px) { .two { grid-template-columns: 380px 1fr; } }

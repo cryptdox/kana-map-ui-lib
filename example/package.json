@@ -1,0 +1,26 @@
+{
+  "name": "kana-map-example",
+  "private": true,
+  "type": "module",
+  "description": "kana-map example: a map with search, the picked place's outline, and directions — against a local kana in public mode.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "kana-map": "link:..",
+    "leaflet": "^1.9.4",
+    "leaflet-rotate": "0.2.8",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.0"
+  }
+}

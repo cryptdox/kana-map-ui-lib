@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Package contents
+        run: npm pack --dry-run
+      - name: The core entry loads in Node (no DOM)
+        run: |
+          node -e "require('./dist/index.cjs').createKanaClient({ baseUrl: 'http://x' })"
+          node --input-type=module -e "import('./dist/index.js').then((m) => m.createKanaClient({ baseUrl: 'http://x' }))"
+      - name: Example app builds against the package
+        run: cd example && pnpm install --ignore-workspace && pnpm build

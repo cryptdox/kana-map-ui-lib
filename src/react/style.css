@@ -1,0 +1,744 @@
+/*
+ * kana-map's styles. Import once, after Leaflet's:   import "leaflet/dist/leaflet.css"; import "kana-map/style.css";
+ * Every colour is a CSS variable (--kana-*): map them to your theme's tokens on :root (or any parent), and again
+ * for dark mode. Defaults: the Cryptdox flat-UI palette; dark under [data-theme="dark"], .dark or [data-kana-theme="dark"].
+ * No Tailwind needed. Dropdowns and panels scroll without a visible scrollbar.
+ */
+:root {
+  --kana-brand: #00a8ff;
+  --kana-brand-strong: #0097e6;
+  --kana-surface: #ffffff;
+  --kana-bg: #f5f6fa;
+  --kana-ink: #2f3640;
+  --kana-ink-2: #353b48;
+  --kana-heading: #192a56;
+  --kana-muted: #718093;
+  --kana-line: #dcdde1;
+  --kana-danger: #e84118;
+  --kana-ok: #44bd32;
+  --kana-warn: #fbc531;
+  --kana-navy: #192a56;
+  --kana-north: #e84118;
+  --kana-on-brand: #ffffff;
+  --kana-radius: 12px;
+  --kana-shadow: 0 4px 14px rgb(25 42 86 / 0.14);
+  --kana-font: inherit;
+  --kana-z: 1000;
+}
+[data-theme="dark"],
+.dark,
+[data-kana-theme="dark"] {
+  --kana-surface: #1e2430;
+  --kana-bg: #151923;
+  --kana-ink: #e9ecf3;
+  --kana-ink-2: #c9cfdb;
+  --kana-heading: #f5f6fa;
+  --kana-muted: #8e99ad;
+  --kana-line: #323a4a;
+  --kana-brand-strong: #34b8ff;
+  --kana-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+/* ── the map ── */
+.km-map {
+  position: relative;
+  min-height: 160px;
+  font-family: var(--kana-font);
+  z-index: 0;
+  background: var(--kana-bg);
+}
+.km-map.leaflet-container {
+  font-family: var(--kana-font);
+}
+.km-picking.leaflet-container,
+.km-picking .leaflet-interactive {
+  cursor: crosshair;
+}
+.km-map .leaflet-popup-content-wrapper,
+.km-map .leaflet-popup-tip {
+  background: var(--kana-surface);
+  color: var(--kana-ink);
+}
+.km-map .leaflet-bar a {
+  background-color: var(--kana-surface);
+  border-color: var(--kana-line);
+  color: var(--kana-ink);
+}
+.km-map .leaflet-control-scale-line {
+  border-color: var(--kana-ink-2);
+  background: color-mix(in srgb, var(--kana-surface) 80%, transparent);
+  color: var(--kana-ink);
+}
+.km-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--kana-surface) 85%, transparent);
+  color: var(--kana-muted);
+}
+.km-map .leaflet-control-attribution a {
+  color: var(--kana-brand-strong);
+}
+.km-popup-title {
+  font-weight: 600;
+}
+.km-popup-sub {
+  font-size: 12px;
+  color: var(--kana-muted);
+}
+
+/* ── overlays and controls ── */
+.km-overlay {
+  position: absolute;
+  z-index: var(--kana-z);
+  pointer-events: none;
+}
+.km-overlay > * {
+  pointer-events: auto;
+}
+.km-overlay-top {
+  top: 10px;
+  left: 10px;
+  right: 10px;
+}
+.km-overlay-bottom {
+  bottom: 24px;
+  left: 10px;
+  right: 10px;
+}
+.km-controls {
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.km-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--kana-radius);
+  border: 1px solid var(--kana-line);
+  background: var(--kana-surface);
+  color: var(--kana-ink-2);
+  box-shadow: var(--kana-shadow);
+  cursor: pointer;
+  font-size: 20px;
+}
+.km-btn:hover {
+  color: var(--kana-brand);
+}
+.km-btn:focus-visible,
+.km-icon-btn:focus-visible,
+.km-button:focus-visible {
+  outline: 2px solid var(--kana-brand);
+  outline-offset: 2px;
+}
+.km-compass {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  touch-action: none;
+}
+.km-locate.km-active {
+  border-color: var(--kana-brand);
+  color: var(--kana-brand);
+}
+.km-locate.km-off {
+  color: var(--kana-muted);
+}
+.km-filled {
+  fill: currentColor;
+}
+.km-spin {
+  animation: km-spin 0.9s linear infinite;
+}
+@keyframes km-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── cards over the bottom ── */
+.km-cards {
+  left: 10px;
+  right: 10px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.km-card {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  box-sizing: border-box;
+  padding: 12px 36px 12px 12px;
+  border-radius: calc(var(--kana-radius) + 4px);
+  border: 1px solid var(--kana-line);
+  background: var(--kana-surface);
+  color: var(--kana-ink);
+  box-shadow: var(--kana-shadow);
+  font-size: 14px;
+  animation: km-pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.km-card-warn {
+  border-color: color-mix(in srgb, var(--kana-warn) 60%, transparent);
+}
+.km-card-close {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--kana-muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+.km-card-close:hover {
+  background: color-mix(in srgb, var(--kana-ink) 8%, transparent);
+}
+.km-card-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--kana-heading);
+}
+.km-card-text {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--kana-muted);
+}
+.km-card-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+.km-button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--kana-ink-2);
+  font: 600 12px var(--kana-font);
+  cursor: pointer;
+}
+.km-button:hover {
+  background: color-mix(in srgb, var(--kana-ink) 8%, transparent);
+}
+.km-button-primary {
+  background: var(--kana-brand);
+  color: var(--kana-on-brand);
+}
+.km-button-primary:hover {
+  background: var(--kana-brand-strong);
+}
+.km-selection {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+@keyframes km-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+/* ── pins ── */
+.km-pin-icon {
+  background: none;
+  border: 0;
+}
+.km-pin {
+  box-sizing: border-box;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  background: var(--km-pin, var(--kana-brand));
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px #0004;
+  display: grid;
+  place-items: center;
+}
+.km-pin.km-muted {
+  opacity: 0.45;
+}
+.km-pin-glyph,
+.km-pin-label {
+  transform: rotate(45deg);
+  line-height: 1;
+}
+.km-pin-glyph {
+  font-size: 13px;
+  color: #fff;
+}
+.km-pin-label {
+  font: 800 13px/1 var(--kana-font, system-ui), system-ui, sans-serif;
+  color: #fff;
+}
+
+/* ── the viewer's location: a blue dot with a white ring (pulsing softly) and, when the heading is known, a cone ── */
+.km-me {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+.km-me-dot {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #0097e6;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px #0006, 0 0 0 0 #00a8ff66;
+  animation: km-me-pulse 2s ease-out infinite;
+}
+.km-me-cone {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: conic-gradient(from -30deg, #00a8ff88 0deg, #00a8ff00 60deg, transparent 60deg);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, #000 0 21px, transparent 22px);
+  mask: radial-gradient(circle, #000 0 21px, transparent 22px);
+}
+@keyframes km-me-pulse {
+  70% {
+    box-shadow: 0 1px 4px #0006, 0 0 0 12px #00a8ff00;
+  }
+  100% {
+    box-shadow: 0 1px 4px #0006, 0 0 0 0 #00a8ff00;
+  }
+}
+
+/* ── the search box ── */
+.km-search {
+  position: relative;
+  font-family: var(--kana-font);
+}
+.km-search-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kana-ink-2);
+}
+.km-search-field {
+  position: relative;
+}
+.km-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 36px;
+  border: 1px solid var(--kana-line);
+  border-radius: var(--kana-radius);
+  background: var(--kana-surface);
+  color: var(--kana-ink);
+  font: inherit;
+  outline: none;
+}
+.km-search-textarea {
+  height: auto;
+  min-height: 64px;
+  padding: 8px 12px;
+  resize: vertical;
+}
+.km-search-input:focus {
+  border-color: var(--kana-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kana-brand) 20%, transparent);
+}
+.km-search-icon,
+.km-search-spin {
+  position: absolute;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.km-search-icon {
+  left: 12px;
+  color: var(--kana-muted);
+}
+.km-search-spin {
+  right: 12px;
+  color: var(--kana-brand);
+}
+.km-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--kana-muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+.km-search-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 1100;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(26rem, 60dvh);
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--kana-line);
+  border-radius: var(--kana-radius);
+  background: var(--kana-surface);
+  color: var(--kana-ink);
+  box-shadow: var(--kana-shadow);
+}
+.km-search-list::-webkit-scrollbar,
+.km-dir-results::-webkit-scrollbar {
+  display: none;
+}
+.km-search-list > li + li {
+  border-top: 1px solid var(--kana-line);
+}
+.km-search-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.km-search-item:hover {
+  background: color-mix(in srgb, var(--kana-brand) 6%, transparent);
+}
+.km-search-item.km-active {
+  background: color-mix(in srgb, var(--kana-brand) 12%, transparent);
+}
+.km-waiting .km-search-item {
+  opacity: 0.6;
+}
+.km-search-item-icon {
+  flex: none;
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  color: var(--kana-brand);
+}
+.km-search-name,
+.km-search-sub {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.km-search-name {
+  font-weight: 500;
+}
+.km-search-sub {
+  font-size: 12px;
+  color: var(--kana-muted);
+}
+.km-unverified {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e8590c;
+}
+.km-search-msg {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--kana-muted);
+}
+.km-search-footer {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--kana-muted);
+}
+
+/* ── directions ── */
+.km-directions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--kana-font);
+  color: var(--kana-ink);
+}
+.km-dir-form,
+.km-dir-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.km-dir-results {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.km-dir-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.km-dir-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.km-dir-start {
+  border: 2px solid var(--kana-ok);
+  background: var(--kana-surface);
+}
+.km-dir-end {
+  background: var(--kana-danger);
+}
+.km-dir-stop {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--kana-navy);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+.km-icon-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--kana-line);
+  border-radius: var(--kana-radius);
+  background: var(--kana-surface);
+  color: var(--kana-muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+.km-icon-btn:hover {
+  color: var(--kana-brand);
+}
+.km-icon-btn.km-active {
+  border-color: var(--kana-brand);
+  background: var(--kana-brand);
+  color: var(--kana-on-brand);
+}
+.km-dir-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.km-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 600 12px var(--kana-font);
+  color: var(--kana-brand-strong);
+  cursor: pointer;
+}
+.km-link:disabled {
+  opacity: 0.4;
+}
+.km-modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--kana-line);
+  border-radius: calc(var(--kana-radius) + 4px);
+  background: var(--kana-surface);
+}
+.km-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--kana-radius);
+  background: transparent;
+  color: var(--kana-ink-2);
+  font: 600 11px var(--kana-font);
+  cursor: pointer;
+}
+.km-mode svg {
+  font-size: 16px;
+}
+.km-mode.km-active {
+  background: var(--kana-brand);
+  color: var(--kana-on-brand);
+}
+.km-routes,
+.km-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.km-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.km-route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--kana-line);
+  border-radius: var(--kana-radius);
+  background: var(--kana-surface);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.km-route.km-active {
+  border-color: var(--kana-brand);
+  background: color-mix(in srgb, var(--kana-brand) 6%, var(--kana-surface));
+}
+.km-route-icon {
+  flex: none;
+  font-size: 20px;
+  color: var(--kana-muted);
+}
+.km-route.km-active .km-route-icon {
+  color: var(--kana-brand-strong);
+}
+.km-route-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.km-route-num {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.km-route-num b,
+.km-route-num span {
+  display: block;
+}
+.km-dir-total {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--kana-line);
+}
+.km-dir-total b {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--kana-heading);
+}
+.km-dir-total span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--kana-ink-2);
+}
+.km-steps > li + li {
+  border-top: 1px solid var(--kana-line);
+}
+.km-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.km-step:hover,
+.km-step.km-active {
+  background: color-mix(in srgb, var(--kana-brand) 6%, transparent);
+}
+.km-step-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 20px;
+  color: var(--kana-brand-strong);
+}
+.km-step-text {
+  display: block;
+  font-size: 14px;
+}
+.km-alert {
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--kana-danger) 30%, transparent);
+  border-radius: var(--kana-radius);
+  background: color-mix(in srgb, var(--kana-danger) 5%, transparent);
+  color: var(--kana-danger);
+  font-size: 14px;
+}
+
+/* ── small helpers ── */
+.km-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.km-min0 {
+  min-width: 0;
+}
+.km-truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.km-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.km-small {
+  font-size: 12px;
+  margin: 0;
+}
+.km-muted-text {
+  color: var(--kana-muted);
+}
+.km-danger {
+  color: var(--kana-danger);
+}
+.km-ok {
+  color: var(--kana-ok);
+}
+.km-brand {
+  flex: none;
+  margin-top: 2px;
+  color: var(--kana-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .km-me-dot,
+  .km-spin,
+  .km-card {
+    animation: none;
+  }
+}
