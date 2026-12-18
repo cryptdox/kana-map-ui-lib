@@ -43,7 +43,7 @@ npm publish --access public
 3. In the GitHub repository, go to Settings → Secrets and variables → Actions → New repository secret. Name it `NPM_TOKEN` and paste the token.
 4. Push a tag: `npm version minor && git push --follow-tags`.
 
-The workflow runs the typecheck, the tests and the build, then `npm publish --provenance --access public`. Provenance links the published package to the commit and workflow run (it needs `id-token: write`, which the workflow sets).
+The workflow runs the typecheck, the tests and the build, then `npm publish --access public`. It doesn't add `--provenance`: npm only signs provenance for **public** source repositories, and this one is private (publishing with it fails). If the repository becomes public, add `--provenance` and `permissions: id-token: write` back.
 
 `.github/workflows/ci.yml` runs the same checks, plus `npm pack --dry-run` and the example's build, on every push and pull request.
 
